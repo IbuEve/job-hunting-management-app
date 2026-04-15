@@ -4,7 +4,7 @@
 
 const CONFIG = {
   // スプレッドシートID（URLの /d/XXXXXXXXXX/ の部分）
-  SPREADSHEET_ID: 'ここにスプレッドシートIDを貼り付ける',
+  SPREADSHEET_ID: '15OTdLEDFoFB-Jr8z1vMCI3xzdin8903uK79v9Q0qOPM',
 
   // カレンダーID（メインカレンダーは "primary" でOK）
   CALENDAR_ID: 'primary',
@@ -13,11 +13,23 @@ const CONFIG = {
   REMINDER_MINUTES: 1440,
 };
 
-// シート名
+// データシート名
 const SHEET_NAMES = {
   SPRING_SUMMER: '春夏インターン',
   AUTUMN_WINTER: '秋冬インターン',
   HONSENKOU:     '本選考',
+};
+
+// マスターシート名
+const MASTER_SHEET_NAME = 'マスター';
+
+// マスターシートの列番号（1始まり）
+const MASTER_COL = {
+  INDUSTRY:   1, // A: 業界
+  PREFERENCE: 2, // B: 志望度
+  STATUS:     3, // C: 選考状況
+  RESULT:     4, // D: 結果
+  WEB_TYPE:   5, // E: WEBテスト種類
 };
 
 // 列番号（1始まり）

@@ -5,6 +5,10 @@
 function initializeSheets() {
   const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
 
+  // 1. マスターシートを作成・初期化
+  const masterSheet = initializeMasterSheet(ss);
+
+  // 2. データシートを作成・初期化
   const HEADERS = [
     '企業ID', '企業名', 'マイページID', 'マイページリンク', '業界', '志望度', '選考状況',
     '申し込み締切',
@@ -42,14 +46,90 @@ function initializeSheets() {
     sheet.setColumnWidth(6,  70);  // 志望度
     sheet.setColumnWidth(7,  130); // 選考状況
 
+    // マスターシート参照のドロップダウンを設定
+    setSheetValidations(sheet, masterSheet);
+
     Logger.log(`シート「${name}」を初期化しました`);
   });
 
-  // デフォルトシートを削除
+  // 3. デフォルトシートを削除
   const defaultSheet = ss.getSheetByName('シート1');
   if (defaultSheet && ss.getSheets().length > 1) {
     ss.deleteSheet(defaultSheet);
   }
 
   SpreadsheetApp.getUi().alert('初期化が完了しました！');
+}
+
+// マスターシートを作成・初期値を投入する
+function initializeMasterSheet(ss) {
+  let sheet = ss.getSheetByName(MASTER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(MASTER_SHEET_NAME);
+  }
+  sheet.clearContents();
+
+  // ヘッダー
+  const headers = ['業界', '志望度', '選考状況', '結果', 'WEBテスト種類'];
+  const headerRange = sheet.getRange(1, 1, 1, headers.length);
+  headerRange.setValues([headers]);
+  headerRange.setBackground('#2563eb');
+  headerRange.setFontColor('#ffffff');
+  headerRange.setFontWeight('bold');
+  headerRange.setHorizontalAlignment('center');
+
+  // 各列のデータを投入（行数が異なるので列ごとに書き込む）
+  const lists = [
+    MASTER.INDUSTRIES,
+    MASTER.PREFERENCES,
+    MASTER.STATUSES,
+    MASTER.RESULTS,
+    MASTER.WEB_TYPES,
+  ];
+  lists.forEach((list, colIdx) => {
+    sheet.getRange(2, colIdx + 1, list.length, 1).setValues(list.map(v => [v]));
+  });
+
+  // 列幅
+  sheet.setColumnWidth(1, 180); // 業界
+  sheet.setColumnWidth(2, 80);  // 志望度
+  sheet.setColumnWidth(3, 130); // 選考状況
+  sheet.setColumnWidth(4, 100); // 結果
+  sheet.setColumnWidth(5, 130); // WEBテスト種類
+
+  sheet.setFrozenRows(1);
+
+  Logger.log('マスターシートを初期化しました');
+  return sheet;
+}
+
+// データシートの各列にマスターシート参照のドロップダウンを設定する
+function setSheetValidations(dataSheet, masterSheet) {
+  const DATA_ROWS = 999; // ヘッダー行以外の全行に適用
+
+  function makeRule(masterColIdx) {
+    // マスターシートの該当列（行2から最大200行）を参照
+    const range = masterSheet.getRange(2, masterColIdx, 200, 1);
+    return SpreadsheetApp.newDataValidation()
+      .requireValueInRange(range, true) // true = ドロップダウン表示
+      .setAllowInvalid(true)            // 手入力も許可
+      .build();
+  }
+
+  dataSheet.getRange(2, COL.INDUSTRY,   DATA_ROWS, 1).setDataValidation(makeRule(MASTER_COL.INDUSTRY));
+  dataSheet.getRange(2, COL.PREFERENCE, DATA_ROWS, 1).setDataValidation(makeRule(MASTER_COL.PREFERENCE));
+  dataSheet.getRange(2, COL.STATUS,     DATA_ROWS, 1).setDataValidation(makeRule(MASTER_COL.STATUS));
+  dataSheet.getRange(2, COL.WEB_TYPE,   DATA_ROWS, 1).setDataValidation(makeRule(MASTER_COL.WEB_TYPE));
+
+  const resultRule = makeRule(MASTER_COL.RESULT);
+  [
+    COL.ES_RESULT,
+    COL.WEB_RESULT,
+    COL.GD_RESULT,
+    COL.INTERVIEW1_RESULT,
+    COL.INTERVIEW2_RESULT,
+    COL.INTERVIEW3_RESULT,
+  ].forEach(col => {
+    dataSheet.getRange(2, col, DATA_ROWS, 1).setDataValidation(resultRule);
+  });
 }

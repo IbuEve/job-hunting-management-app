@@ -111,7 +111,26 @@ function updateResult(params) {
   return { success: true };
 }
 
-// マスターデータをフロントに渡す
+// マスターデータをフロントに渡す（マスターシートから動的に読み込む）
 function getMasterData() {
-  return MASTER;
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  const masterSheet = ss.getSheetByName(MASTER_SHEET_NAME);
+  const values = masterSheet.getDataRange().getValues();
+
+  // 1行目はヘッダーなので除外し、列ごとに空白を取り除いて配列化
+  function readCol(colIdx) {
+    return values.slice(1).map(row => row[colIdx]).filter(v => v !== '');
+  }
+
+  return {
+    INDUSTRIES:     readCol(MASTER_COL.INDUSTRY   - 1),
+    PREFERENCES:    readCol(MASTER_COL.PREFERENCE - 1),
+    STATUSES:       readCol(MASTER_COL.STATUS     - 1),
+    RESULTS:        readCol(MASTER_COL.RESULT     - 1),
+    WEB_TYPES:      readCol(MASTER_COL.WEB_TYPE   - 1),
+    // 以下は構造的なデータなのでconfig.gsから取得
+    SENKOU_TYPES:   MASTER.SENKOU_TYPES,
+    SCHEDULE_TYPES: MASTER.SCHEDULE_TYPES,
+    RESULT_STAGES:  MASTER.RESULT_STAGES,
+  };
 }
