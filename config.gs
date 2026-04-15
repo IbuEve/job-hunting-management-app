@@ -4,7 +4,7 @@
 
 const CONFIG = {
   // スプレッドシートID（URLの /d/XXXXXXXXXX/ の部分）
-  SPREADSHEET_ID: '15OTdLEDFoFB-Jr8z1vMCI3xzdin8903uK79v9Q0qOPM',
+  SPREADSHEET_ID: 'ここ変えましょう',
 
   // カレンダーID（メインカレンダーは "primary" でOK）
   CALENDAR_ID: 'primary',
