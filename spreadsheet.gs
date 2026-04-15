@@ -72,7 +72,9 @@ function addSchedule(params) {
   if (!scheduleType) return { success: false, message: '種別が不正です' };
 
   sheet.getRange(result.rowIndex, scheduleType.colDate).setValue(new Date(params.date));
-  sheet.getRange(result.rowIndex, scheduleType.colResult).setValue('結果待ち');
+  if (scheduleType.colResult !== null) {
+    sheet.getRange(result.rowIndex, scheduleType.colResult).setValue('結果待ち');
+  }
   sheet.getRange(result.rowIndex, COL.UPDATED_AT).setValue(new Date());
 
   if (params.schedule_type === 'WEBテスト締切' && params.web_type) {
@@ -96,10 +98,10 @@ function updateResult(params) {
   if (!result) return { success: false, message: '企業が見つかりませんでした' };
 
   const sheet = getSheet(params.senkou_type);
-  const scheduleType = MASTER.SCHEDULE_TYPES.find(s => s.label === params.schedule_type);
-  if (!scheduleType) return { success: false, message: '種別が不正です' };
+  const stage = MASTER.RESULT_STAGES.find(s => s.label === params.schedule_type);
+  if (!stage) return { success: false, message: '種別が不正です' };
 
-  sheet.getRange(result.rowIndex, scheduleType.colResult).setValue(params.result);
+  sheet.getRange(result.rowIndex, stage.colResult).setValue(params.result);
   sheet.getRange(result.rowIndex, COL.STATUS).setValue(params.status);
   if (params.memo) {
     sheet.getRange(result.rowIndex, COL.MEMO).setValue(params.memo);

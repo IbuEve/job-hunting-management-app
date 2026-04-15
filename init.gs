@@ -7,6 +7,7 @@ function initializeSheets() {
 
   const HEADERS = [
     '企業ID', '企業名', 'マイページID', 'マイページリンク', '業界', '志望度', '選考状況',
+    '申し込み締切',
     'ES締切', 'ES結果',
     'WEBテスト締切', 'WEBテスト種類', 'WEBテスト結果',
     'GD日程', 'GD結果',

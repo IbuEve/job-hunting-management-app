@@ -173,8 +173,8 @@ function initSelects() {
   fillSelect('reg-industry', MASTER.INDUSTRIES);
   fillSelect('reg-preference', MASTER.PREFERENCES);
   ['reg-status', 'res-status'].forEach(id => fillSelect(id, MASTER.STATUSES));
-  const scheduleLabels = MASTER.SCHEDULE_TYPES.map(s => s.label);
-  ['sch-schedule-type', 'res-schedule-type'].forEach(id => fillSelect(id, scheduleLabels));
+  fillSelect('sch-schedule-type', MASTER.SCHEDULE_TYPES.map(s => s.label));
+  fillSelect('res-schedule-type', MASTER.RESULT_STAGES.map(s => s.label));
   fillSelect('sch-web-type', MASTER.WEB_TYPES);
   fillSelect('res-result', MASTER.RESULTS);
 }
@@ -223,6 +223,31 @@ function clearMessage() {
   document.getElementById('message').className = 'message';
 }
 
+function resetRegisterForm() {
+  document.getElementById('reg-company-name').value = '';
+  document.getElementById('reg-mypage-id').value    = '';
+  document.getElementById('reg-mypage-link').value  = '';
+  document.getElementById('reg-memo').value         = '';
+  ['reg-senkou-type', 'reg-industry', 'reg-preference', 'reg-status'].forEach(id => {
+    document.getElementById(id).selectedIndex = 0;
+  });
+}
+
+function resetScheduleForm() {
+  document.getElementById('sch-date').value = '';
+  ['sch-company', 'sch-schedule-type', 'sch-web-type'].forEach(id => {
+    document.getElementById(id).selectedIndex = 0;
+  });
+  document.getElementById('web-type-group').classList.add('hidden');
+}
+
+function resetResultForm() {
+  document.getElementById('res-memo').value = '';
+  ['res-company', 'res-schedule-type', 'res-result', 'res-status'].forEach(id => {
+    document.getElementById(id).selectedIndex = 0;
+  });
+}
+
 function submitRegister() {
   const params = {
     senkou_type:  document.getElementById('reg-senkou-type').value,
@@ -238,7 +263,10 @@ function submitRegister() {
     showMessage('必須項目を入力してください', true); return;
   }
   google.script.run
-    .withSuccessHandler(r => showMessage(r.success ? '登録しました！' : r.message, !r.success))
+    .withSuccessHandler(r => {
+      showMessage(r.success ? '登録しました！' : r.message, !r.success);
+      if (r.success) resetRegisterForm();
+    })
     .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
     .registerCompanyFromApp(params);
 }
@@ -255,7 +283,10 @@ function submitSchedule() {
     showMessage('必須項目を入力してください', true); return;
   }
   google.script.run
-    .withSuccessHandler(r => showMessage(r.success ? 'カレンダーに登録しました！' : r.message, !r.success))
+    .withSuccessHandler(r => {
+      showMessage(r.success ? 'カレンダーに登録しました！' : r.message, !r.success);
+      if (r.success) resetScheduleForm();
+    })
     .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
     .addScheduleFromApp(params);
 }
@@ -273,7 +304,10 @@ function submitResult() {
     showMessage('必須項目を入力してください', true); return;
   }
   google.script.run
-    .withSuccessHandler(r => showMessage(r.success ? '更新しました！' : r.message, !r.success))
+    .withSuccessHandler(r => {
+      showMessage(r.success ? '更新しました！' : r.message, !r.success);
+      if (r.success) resetResultForm();
+    })
     .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
     .updateResultFromApp(params);
 }

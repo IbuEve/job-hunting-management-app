@@ -29,22 +29,23 @@ const COL = {
   INDUSTRY:          5,  // E: 業界
   PREFERENCE:        6,  // F: 志望度
   STATUS:            7,  // G: 選考状況
-  ES_DEADLINE:       8,  // H: ES締切
-  ES_RESULT:         9,  // I: ES結果
-  WEB_DEADLINE:      10, // J: WEBテスト締切
-  WEB_TYPE:          11, // K: WEBテスト種類
-  WEB_RESULT:        12, // L: WEBテスト結果
-  GD_DATE:           13, // M: GD日程
-  GD_RESULT:         14, // N: GD結果
-  INTERVIEW1_DATE:   15, // O: 1次面接日程
-  INTERVIEW1_RESULT: 16, // P: 1次面接結果
-  INTERVIEW2_DATE:   17, // Q: 2次面接日程
-  INTERVIEW2_RESULT: 18, // R: 2次面接結果
-  INTERVIEW3_DATE:   19, // S: 3次面接日程
-  INTERVIEW3_RESULT: 20, // T: 3次面接結果
-  MEMO:              21, // U: 備考
-  CREATED_AT:        22, // V: 登録日時
-  UPDATED_AT:        23, // W: 最終更新日時
+  APPLY_DEADLINE:    8,  // H: 申し込み締切
+  ES_DEADLINE:       9,  // I: ES締切
+  ES_RESULT:         10, // J: ES結果
+  WEB_DEADLINE:      11, // K: WEBテスト締切
+  WEB_TYPE:          12, // L: WEBテスト種類
+  WEB_RESULT:        13, // M: WEBテスト結果
+  GD_DATE:           14, // N: GD日程
+  GD_RESULT:         15, // O: GD結果
+  INTERVIEW1_DATE:   16, // P: 1次面接日程
+  INTERVIEW1_RESULT: 17, // Q: 1次面接結果
+  INTERVIEW2_DATE:   18, // R: 2次面接日程
+  INTERVIEW2_RESULT: 19, // S: 2次面接結果
+  INTERVIEW3_DATE:   20, // T: 3次面接日程
+  INTERVIEW3_RESULT: 21, // U: 3次面接結果
+  MEMO:              22, // V: 備考
+  CREATED_AT:        23, // W: 登録日時
+  UPDATED_AT:        24, // X: 最終更新日時
 };
 
 // マスターデータ
@@ -71,12 +72,24 @@ const MASTER = {
 
   PREFERENCES: ['高', '中', '低'],
 
+  // 締切・日程追加で使用（colResult: null の場合は結果列なし）
   SCHEDULE_TYPES: [
-    { label: 'ES締切',        colDate: 8,  colResult: 9,  calLabel: 'ES 〆切',        hasWebType: false },
-    { label: 'WEBテスト締切', colDate: 10, colResult: 12, calLabel: 'WEBテスト 〆切', hasWebType: true  },
-    { label: 'GD日程',        colDate: 13, colResult: 14, calLabel: 'GD',              hasWebType: false },
-    { label: '1次面接',       colDate: 15, colResult: 16, calLabel: '1次面接',         hasWebType: false },
-    { label: '2次面接',       colDate: 17, colResult: 18, calLabel: '2次面接',         hasWebType: false },
-    { label: '3次面接',       colDate: 19, colResult: 20, calLabel: '3次面接',         hasWebType: false },
+    { label: '申し込み締切', colDate: 8,  colResult: null, calLabel: '申し込み〆切',    hasWebType: false },
+    { label: 'ES締切',        colDate: 9,  colResult: 10,   calLabel: 'ES 〆切',         hasWebType: false },
+    { label: 'WEBテスト締切', colDate: 11, colResult: 13,   calLabel: 'WEBテスト 〆切',  hasWebType: true  },
+    { label: 'GD日程',        colDate: 14, colResult: 15,   calLabel: 'GD',               hasWebType: false },
+    { label: '1次面接日程',   colDate: 16, colResult: 17,   calLabel: '1次面接',          hasWebType: false },
+    { label: '2次面接日程',   colDate: 18, colResult: 19,   calLabel: '2次面接',          hasWebType: false },
+    { label: '3次面接日程',   colDate: 20, colResult: 21,   calLabel: '3次面接',          hasWebType: false },
+  ],
+
+  // 結果更新で使用
+  RESULT_STAGES: [
+    { label: 'ES',        colResult: 10 },
+    { label: 'WEBテスト', colResult: 13 },
+    { label: 'GD',        colResult: 15 },
+    { label: '1次面接',   colResult: 17 },
+    { label: '2次面接',   colResult: 19 },
+    { label: '3次面接',   colResult: 21 },
   ],
 };
