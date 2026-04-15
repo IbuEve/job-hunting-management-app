@@ -1,0 +1,82 @@
+// ============================================================
+// config.gs - 設定ファイル（自分の環境に合わせて変更する）
+// ============================================================
+
+const CONFIG = {
+  // スプレッドシートID（URLの /d/XXXXXXXXXX/ の部分）
+  SPREADSHEET_ID: 'ここにスプレッドシートIDを貼り付ける',
+
+  // カレンダーID（メインカレンダーは "primary" でOK）
+  CALENDAR_ID: 'primary',
+
+  // リマインダー（分単位）: 1440 = 1日前
+  REMINDER_MINUTES: 1440,
+};
+
+// シート名
+const SHEET_NAMES = {
+  SPRING_SUMMER: '春夏インターン',
+  AUTUMN_WINTER: '秋冬インターン',
+  HONSENKOU:     '本選考',
+};
+
+// 列番号（1始まり）
+const COL = {
+  COMPANY_ID:        1,  // A: 企業ID
+  COMPANY_NAME:      2,  // B: 企業名
+  MYPAGE_ID:         3,  // C: マイページID
+  MYPAGE_LINK:       4,  // D: マイページリンク
+  INDUSTRY:          5,  // E: 業界
+  PREFERENCE:        6,  // F: 志望度
+  STATUS:            7,  // G: 選考状況
+  ES_DEADLINE:       8,  // H: ES締切
+  ES_RESULT:         9,  // I: ES結果
+  WEB_DEADLINE:      10, // J: WEBテスト締切
+  WEB_TYPE:          11, // K: WEBテスト種類
+  WEB_RESULT:        12, // L: WEBテスト結果
+  GD_DATE:           13, // M: GD日程
+  GD_RESULT:         14, // N: GD結果
+  INTERVIEW1_DATE:   15, // O: 1次面接日程
+  INTERVIEW1_RESULT: 16, // P: 1次面接結果
+  INTERVIEW2_DATE:   17, // Q: 2次面接日程
+  INTERVIEW2_RESULT: 18, // R: 2次面接結果
+  INTERVIEW3_DATE:   19, // S: 3次面接日程
+  INTERVIEW3_RESULT: 20, // T: 3次面接結果
+  MEMO:              21, // U: 備考
+  CREATED_AT:        22, // V: 登録日時
+  UPDATED_AT:        23, // W: 最終更新日時
+};
+
+// マスターデータ
+const MASTER = {
+  SENKOU_TYPES: ['春夏インターン', '秋冬インターン', '本選考'],
+
+  INDUSTRIES: [
+    '製薬', '総合商社', '外資系コンサル', '外資系メーカー', '外資系投資銀行',
+    '銀行', '証券', '保険', 'その他金融', 'テレビ・新聞', '広告', '出版・印刷',
+    '不動産', '国内コンサル', '情報通信', '専門商社', '政府系機関',
+    '自動車・機械', '電機', '精密', '化学', '他の素材', '食品',
+    '化粧品・生活', 'インフラ', '建設', 'エンタメ', '人材・教育',
+    '旅行・ホテル・サービス', '官公庁', 'その他',
+  ],
+
+  STATUSES: [
+    '申し込み済', 'ES提出済', 'WEBテスト済', 'GD結果待ち',
+    '1次結果待ち', '2次結果待ち', '3次結果待ち', '合格', '不合格',
+  ],
+
+  RESULTS: ['結果待ち', '合格', '不合格', 'なし'],
+
+  WEB_TYPES: ['SPI', 'ENG', '玉手箱', 'GAB', 'TG-WEB', 'その他'],
+
+  PREFERENCES: ['高', '中', '低'],
+
+  SCHEDULE_TYPES: [
+    { label: 'ES締切',        colDate: 8,  colResult: 9,  calLabel: 'ES 〆切',        hasWebType: false },
+    { label: 'WEBテスト締切', colDate: 10, colResult: 12, calLabel: 'WEBテスト 〆切', hasWebType: true  },
+    { label: 'GD日程',        colDate: 13, colResult: 14, calLabel: 'GD',              hasWebType: false },
+    { label: '1次面接',       colDate: 15, colResult: 16, calLabel: '1次面接',         hasWebType: false },
+    { label: '2次面接',       colDate: 17, colResult: 18, calLabel: '2次面接',         hasWebType: false },
+    { label: '3次面接',       colDate: 19, colResult: 20, calLabel: '3次面接',         hasWebType: false },
+  ],
+};

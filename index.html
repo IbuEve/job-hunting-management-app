@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>就活選考管理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f5f5f5; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 22px; font-weight: bold; margin-bottom: 24px; color: #222; }
+    h2 { font-size: 17px; font-weight: bold; margin-bottom: 16px; color: #444; }
+
+    /* タブ */
+    .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 24px; }
+    .tab { padding: 10px 20px; cursor: pointer; font-size: 14px; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: bold; }
+
+    /* フォーム */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: bold; color: #555; margin-bottom: 6px; }
+    .required::after { content: ' *'; color: #e53e3e; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #ddd;
+      border-radius: 6px; font-size: 14px; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+    }
+    textarea { height: 80px; resize: vertical; }
+
+    /* ボタン */
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 6px;
+      font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    /* メッセージ */
+    .message { padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; display: none; }
+    .message.success { background: #d1fae5; color: #065f46; display: block; }
+    .message.error   { background: #fee2e2; color: #991b1b; display: block; }
+
+    .hidden { display: none; }
+    .section { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>就活選考管理</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('register')">新規登録</div>
+    <div class="tab" onclick="showTab('schedule')">締切・日程追加</div>
+    <div class="tab" onclick="showTab('result')">結果更新</div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <!-- 新規登録 -->
+  <div id="tab-register" class="section">
+    <h2>新規登録</h2>
+    <div class="form-group">
+      <label class="required">選考種類</label>
+      <select id="reg-senkou-type"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">企業名</label>
+      <input type="text" id="reg-company-name" placeholder="例: 株式会社〇〇">
+    </div>
+    <div class="form-group">
+      <label>マイページID</label>
+      <input type="text" id="reg-mypage-id" placeholder="例: user123">
+    </div>
+    <div class="form-group">
+      <label>マイページリンク</label>
+      <input type="url" id="reg-mypage-link" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label class="required">業界</label>
+      <select id="reg-industry"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">志望度</label>
+      <select id="reg-preference"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">選考状況</label>
+      <select id="reg-status"></select>
+    </div>
+    <div class="form-group">
+      <label>備考</label>
+      <textarea id="reg-memo" placeholder="自由記述"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitRegister()">登録する</button>
+  </div>
+
+  <!-- 締切・日程追加 -->
+  <div id="tab-schedule" class="section hidden">
+    <h2>締切・日程追加</h2>
+    <div class="form-group">
+      <label class="required">選考種類</label>
+      <select id="sch-senkou-type" onchange="loadCompanies('sch')"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">企業</label>
+      <select id="sch-company"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">種別</label>
+      <select id="sch-schedule-type" onchange="toggleWebType()"></select>
+    </div>
+    <div class="form-group hidden" id="web-type-group">
+      <label>WEBテスト種類</label>
+      <select id="sch-web-type"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">日付</label>
+      <input type="date" id="sch-date">
+    </div>
+    <button class="btn btn-primary" onclick="submitSchedule()">カレンダーに登録する</button>
+  </div>
+
+  <!-- 結果更新 -->
+  <div id="tab-result" class="section hidden">
+    <h2>結果更新</h2>
+    <div class="form-group">
+      <label class="required">選考種類</label>
+      <select id="res-senkou-type" onchange="loadCompanies('res')"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">企業</label>
+      <select id="res-company"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">更新する選考</label>
+      <select id="res-schedule-type"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">結果</label>
+      <select id="res-result"></select>
+    </div>
+    <div class="form-group">
+      <label class="required">選考状況</label>
+      <select id="res-status"></select>
+    </div>
+    <div class="form-group">
+      <label>備考</label>
+      <textarea id="res-memo" placeholder="自由記述"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitResult()">更新する</button>
+  </div>
+</div>
+
+<script>
+let MASTER = {};
+
+window.onload = function() {
+  google.script.run
+    .withSuccessHandler(function(data) {
+      MASTER = data;
+      initSelects();
+    })
+    .getMasterDataFromApp();
+};
+
+function initSelects() {
+  ['reg-senkou-type', 'sch-senkou-type', 'res-senkou-type'].forEach(id => {
+    fillSelect(id, MASTER.SENKOU_TYPES);
+  });
+  fillSelect('reg-industry', MASTER.INDUSTRIES);
+  fillSelect('reg-preference', MASTER.PREFERENCES);
+  ['reg-status', 'res-status'].forEach(id => fillSelect(id, MASTER.STATUSES));
+  const scheduleLabels = MASTER.SCHEDULE_TYPES.map(s => s.label);
+  ['sch-schedule-type', 'res-schedule-type'].forEach(id => fillSelect(id, scheduleLabels));
+  fillSelect('sch-web-type', MASTER.WEB_TYPES);
+  fillSelect('res-result', MASTER.RESULTS);
+}
+
+function fillSelect(id, options) {
+  const el = document.getElementById(id);
+  el.innerHTML = '<option value="">選択してください</option>' +
+    options.map(o => `<option value="${o}">${o}</option>`).join('');
+}
+
+function showTab(tab) {
+  ['register', 'schedule', 'result'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['register', 'schedule', 'result'][i] === tab);
+  });
+  clearMessage();
+}
+
+function loadCompanies(prefix) {
+  const type = document.getElementById(prefix + '-senkou-type').value;
+  if (!type) return;
+  google.script.run
+    .withSuccessHandler(function(companies) {
+      const el = document.getElementById(prefix + '-company');
+      el.innerHTML = '<option value="">選択してください</option>' +
+        companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    })
+    .getCompaniesFromApp(type);
+}
+
+function toggleWebType() {
+  const type = document.getElementById('sch-schedule-type').value;
+  document.getElementById('web-type-group').classList.toggle('hidden', type !== 'WEBテスト締切');
+}
+
+function showMessage(text, isError) {
+  const el = document.getElementById('message');
+  el.textContent = text;
+  el.className = 'message ' + (isError ? 'error' : 'success');
+  window.scrollTo(0, 0);
+}
+
+function clearMessage() {
+  document.getElementById('message').className = 'message';
+}
+
+function submitRegister() {
+  const params = {
+    senkou_type:  document.getElementById('reg-senkou-type').value,
+    company_name: document.getElementById('reg-company-name').value,
+    mypage_id:    document.getElementById('reg-mypage-id').value,
+    mypage_link:  document.getElementById('reg-mypage-link').value,
+    industry:     document.getElementById('reg-industry').value,
+    preference:   document.getElementById('reg-preference').value,
+    status:       document.getElementById('reg-status').value,
+    memo:         document.getElementById('reg-memo').value,
+  };
+  if (!params.senkou_type || !params.company_name || !params.industry || !params.preference || !params.status) {
+    showMessage('必須項目を入力してください', true); return;
+  }
+  google.script.run
+    .withSuccessHandler(r => showMessage(r.success ? '登録しました！' : r.message, !r.success))
+    .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
+    .registerCompanyFromApp(params);
+}
+
+function submitSchedule() {
+  const params = {
+    senkou_type:   document.getElementById('sch-senkou-type').value,
+    company_id:    document.getElementById('sch-company').value,
+    schedule_type: document.getElementById('sch-schedule-type').value,
+    date:          document.getElementById('sch-date').value,
+    web_type:      document.getElementById('sch-web-type').value,
+  };
+  if (!params.senkou_type || !params.company_id || !params.schedule_type || !params.date) {
+    showMessage('必須項目を入力してください', true); return;
+  }
+  google.script.run
+    .withSuccessHandler(r => showMessage(r.success ? 'カレンダーに登録しました！' : r.message, !r.success))
+    .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
+    .addScheduleFromApp(params);
+}
+
+function submitResult() {
+  const params = {
+    senkou_type:   document.getElementById('res-senkou-type').value,
+    company_id:    document.getElementById('res-company').value,
+    schedule_type: document.getElementById('res-schedule-type').value,
+    result:        document.getElementById('res-result').value,
+    status:        document.getElementById('res-status').value,
+    memo:          document.getElementById('res-memo').value,
+  };
+  if (!params.senkou_type || !params.company_id || !params.schedule_type || !params.result || !params.status) {
+    showMessage('必須項目を入力してください', true); return;
+  }
+  google.script.run
+    .withSuccessHandler(r => showMessage(r.success ? '更新しました！' : r.message, !r.success))
+    .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
+    .updateResultFromApp(params);
+}
+</script>
+</body>
+</html>
