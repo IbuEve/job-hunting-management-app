@@ -111,6 +111,41 @@ function updateResult(params) {
   return { success: true };
 }
 
+// イベントを登録
+function registerEvent(params) {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(EVENT_SHEET_NAME);
+  if (!sheet) return { success: false, message: 'イベントシートが見つかりません。initializeEventSheet() を実行してください。' };
+
+  const lastRow = sheet.getLastRow();
+  const newId = String(lastRow).padStart(3, '0'); // 0行目はヘッダーなので lastRow=1 → "001"
+
+  const startDate = new Date(params.start_dt);
+  const endDate   = params.end_dt ? new Date(params.end_dt) : null;
+
+  const newRow = new Array(EVENT_COL.CREATED_AT).fill('');
+  newRow[EVENT_COL.EVENT_ID   - 1] = newId;
+  newRow[EVENT_COL.EVENT_NAME - 1] = params.event_name;
+  newRow[EVENT_COL.COMPANY    - 1] = params.company    || '';
+  newRow[EVENT_COL.START_DT   - 1] = startDate;
+  newRow[EVENT_COL.END_DT     - 1] = endDate || '';
+  newRow[EVENT_COL.URL        - 1] = params.url        || '';
+  newRow[EVENT_COL.LOCATION   - 1] = params.location   || '';
+  newRow[EVENT_COL.MEMO       - 1] = params.memo       || '';
+  newRow[EVENT_COL.CREATED_AT - 1] = new Date();
+
+  sheet.appendRow(newRow);
+
+  // カレンダーに登録
+  const calTitle = params.company
+    ? `${params.company}: ${params.event_name}`
+    : params.event_name;
+  const description = params.url ? `URL: ${params.url}` : '';
+  addTimedCalendarEvent(calTitle, startDate, endDate, params.location || '', description);
+
+  return { success: true, event_id: newId };
+}
+
 // マスターデータをフロントに渡す（マスターシートから動的に読み込む）
 function getMasterData() {
   const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);

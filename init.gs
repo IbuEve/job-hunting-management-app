@@ -52,7 +52,10 @@ function initializeSheets() {
     Logger.log(`シート「${name}」を初期化しました`);
   });
 
-  // 3. デフォルトシートを削除
+  // 3. イベントシートを作成・初期化
+  initializeEventSheet(ss);
+
+  // 4. デフォルトシートを削除
   const defaultSheet = ss.getSheetByName('シート1');
   if (defaultSheet && ss.getSheets().length > 1) {
     ss.deleteSheet(defaultSheet);
@@ -100,6 +103,42 @@ function initializeMasterSheet(ss) {
   sheet.setFrozenRows(1);
 
   Logger.log('マスターシートを初期化しました');
+  return sheet;
+}
+
+// イベントシートを作成・初期化する（単体でも呼び出し可能）
+function initializeEventSheet(ss) {
+  if (!ss) ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+
+  let sheet = ss.getSheetByName(EVENT_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(EVENT_SHEET_NAME);
+  }
+
+  const EVENT_HEADERS = [
+    'イベントID', 'イベント名', '企業名', '開始日時', '終了日時', 'URL', '場所', '備考', '登録日時',
+  ];
+
+  const headerRange = sheet.getRange(1, 1, 1, EVENT_HEADERS.length);
+  headerRange.setValues([EVENT_HEADERS]);
+  headerRange.setBackground('#4a4a4a');
+  headerRange.setFontColor('#ffffff');
+  headerRange.setFontWeight('bold');
+  headerRange.setHorizontalAlignment('center');
+
+  sheet.setFrozenRows(1);
+
+  sheet.setColumnWidth(1, 90);  // イベントID
+  sheet.setColumnWidth(2, 200); // イベント名
+  sheet.setColumnWidth(3, 150); // 企業名
+  sheet.setColumnWidth(4, 160); // 開始日時
+  sheet.setColumnWidth(5, 160); // 終了日時
+  sheet.setColumnWidth(6, 250); // URL
+  sheet.setColumnWidth(7, 150); // 場所
+  sheet.setColumnWidth(8, 200); // 備考
+  sheet.setColumnWidth(9, 160); // 登録日時
+
+  Logger.log(`シート「${EVENT_SHEET_NAME}」を初期化しました`);
   return sheet;
 }
 

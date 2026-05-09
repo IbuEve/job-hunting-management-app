@@ -27,3 +27,7 @@ function getCompaniesFromApp(senkouType) {
 function getMasterDataFromApp() {
   return getMasterData();
 }
+
+function registerEventFromApp(params) {
+  return registerEvent(params);
+}

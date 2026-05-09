@@ -55,6 +55,7 @@
     <div class="tab active" onclick="showTab('register')">新規登録</div>
     <div class="tab" onclick="showTab('schedule')">締切・日程追加</div>
     <div class="tab" onclick="showTab('result')">結果更新</div>
+    <div class="tab" onclick="showTab('event')">イベント登録</div>
   </div>
 
   <div id="message" class="message"></div>
@@ -123,6 +124,40 @@
     <button class="btn btn-primary" onclick="submitSchedule()">カレンダーに登録する</button>
   </div>
 
+  <!-- イベント登録 -->
+  <div id="tab-event" class="section hidden">
+    <h2>イベント登録</h2>
+    <div class="form-group">
+      <label class="required">イベント名</label>
+      <input type="text" id="evt-name" placeholder="例: 〇〇説明会">
+    </div>
+    <div class="form-group">
+      <label>企業名</label>
+      <input type="text" id="evt-company" placeholder="例: 株式会社〇〇（任意）">
+    </div>
+    <div class="form-group">
+      <label class="required">開始日時</label>
+      <input type="datetime-local" id="evt-start">
+    </div>
+    <div class="form-group">
+      <label>終了日時</label>
+      <input type="datetime-local" id="evt-end">
+    </div>
+    <div class="form-group">
+      <label>URL（ZoomなどのリンクURL）</label>
+      <input type="url" id="evt-url" placeholder="https://...（任意）">
+    </div>
+    <div class="form-group">
+      <label>場所</label>
+      <input type="text" id="evt-location" placeholder="例: 〇〇ビル3F（任意）">
+    </div>
+    <div class="form-group">
+      <label>備考</label>
+      <textarea id="evt-memo" placeholder="自由記述"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitEvent()">カレンダーに登録する</button>
+  </div>
+
   <!-- 結果更新 -->
   <div id="tab-result" class="section hidden">
     <h2>結果更新</h2>
@@ -186,11 +221,11 @@ function fillSelect(id, options) {
 }
 
 function showTab(tab) {
-  ['register', 'schedule', 'result'].forEach(t => {
+  ['register', 'schedule', 'result', 'event'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   document.querySelectorAll('.tab').forEach((el, i) => {
-    el.classList.toggle('active', ['register', 'schedule', 'result'][i] === tab);
+    el.classList.toggle('active', ['register', 'schedule', 'result', 'event'][i] === tab);
   });
   clearMessage();
 }
@@ -289,6 +324,37 @@ function submitSchedule() {
     })
     .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
     .addScheduleFromApp(params);
+}
+
+function resetEventForm() {
+  ['evt-name', 'evt-company', 'evt-url', 'evt-location'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('evt-start').value = '';
+  document.getElementById('evt-end').value   = '';
+  document.getElementById('evt-memo').value  = '';
+}
+
+function submitEvent() {
+  const params = {
+    event_name: document.getElementById('evt-name').value,
+    company:    document.getElementById('evt-company').value,
+    start_dt:   document.getElementById('evt-start').value,
+    end_dt:     document.getElementById('evt-end').value,
+    url:        document.getElementById('evt-url').value,
+    location:   document.getElementById('evt-location').value,
+    memo:       document.getElementById('evt-memo').value,
+  };
+  if (!params.event_name || !params.start_dt) {
+    showMessage('イベント名と開始日時は必須です', true); return;
+  }
+  google.script.run
+    .withSuccessHandler(r => {
+      showMessage(r.success ? 'イベントを登録しました！' : r.message, !r.success);
+      if (r.success) resetEventForm();
+    })
+    .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
+    .registerEventFromApp(params);
 }
 
 function submitResult() {

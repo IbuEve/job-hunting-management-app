@@ -23,6 +23,22 @@ const SHEET_NAMES = {
 // マスターシート名
 const MASTER_SHEET_NAME = 'マスター';
 
+// イベントシート名
+const EVENT_SHEET_NAME = 'イベント';
+
+// イベントシートの列番号（1始まり）
+const EVENT_COL = {
+  EVENT_ID:   1, // A: イベントID
+  EVENT_NAME: 2, // B: イベント名
+  COMPANY:    3, // C: 企業名
+  START_DT:   4, // D: 開始日時
+  END_DT:     5, // E: 終了日時
+  URL:        6, // F: URL
+  LOCATION:   7, // G: 場所
+  MEMO:       8, // H: 備考
+  CREATED_AT: 9, // I: 登録日時
+};
+
 // マスターシートの列番号（1始まり）
 const MASTER_COL = {
   INDUSTRY:   1, // A: 業界
