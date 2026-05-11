@@ -73,7 +73,7 @@ function addSchedule(params) {
 
   sheet.getRange(result.rowIndex, scheduleType.colDate).setValue(new Date(params.date));
   if (scheduleType.colResult !== null) {
-    sheet.getRange(result.rowIndex, scheduleType.colResult).setValue('結果待ち');
+    sheet.getRange(result.rowIndex, scheduleType.colResult).setValue('未実施');
   }
   sheet.getRange(result.rowIndex, COL.UPDATED_AT).setValue(new Date());
 

@@ -4,7 +4,7 @@
 
 const CONFIG = {
   // スプレッドシートID（URLの /d/XXXXXXXXXX/ の部分）
-  SPREADSHEET_ID: 'ここ変えましょう',
+  SPREADSHEET_ID: '15OTdLEDFoFB-Jr8z1vMCI3xzdin8903uK79v9Q0qOPM',
 
   // カレンダーID（メインカレンダーは "primary" でOK）
   CALENDAR_ID: 'primary',
@@ -94,7 +94,7 @@ const MASTER = {
     '1次結果待ち', '2次結果待ち', '3次結果待ち', '合格', '不合格',
   ],
 
-  RESULTS: ['結果待ち', '合格', '不合格', 'なし'],
+  RESULTS: ['未実施', '結果待ち(提出済み)', '合格', '不合格', 'なし'],
 
   WEB_TYPES: ['SPI', 'ENG', '玉手箱', 'GAB', 'TG-WEB', 'その他'],
 
