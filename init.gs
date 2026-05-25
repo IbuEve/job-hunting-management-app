@@ -55,7 +55,10 @@ function initializeSheets() {
   // 3. イベントシートを作成・初期化
   initializeEventSheet(ss);
 
-  // 4. デフォルトシートを削除
+  // 4. インターン日程シートを作成・初期化
+  initializeInternSheet(ss);
+
+  // 5. デフォルトシートを削除
   const defaultSheet = ss.getSheetByName('シート1');
   if (defaultSheet && ss.getSheets().length > 1) {
     ss.deleteSheet(defaultSheet);
@@ -139,6 +142,40 @@ function initializeEventSheet(ss) {
   sheet.setColumnWidth(9, 160); // 登録日時
 
   Logger.log(`シート「${EVENT_SHEET_NAME}」を初期化しました`);
+  return sheet;
+}
+
+// インターン日程シートを作成・初期化する（単体でも呼び出し可能）
+function initializeInternSheet(ss) {
+  if (!ss) ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+
+  let sheet = ss.getSheetByName(INTERN_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(INTERN_SHEET_NAME);
+  }
+
+  const INTERN_HEADERS = [
+    '日程ID', '企業名', '選考種類', '開始日', '終了日', '備考', '登録日時',
+  ];
+
+  const headerRange = sheet.getRange(1, 1, 1, INTERN_HEADERS.length);
+  headerRange.setValues([INTERN_HEADERS]);
+  headerRange.setBackground('#4a4a4a');
+  headerRange.setFontColor('#ffffff');
+  headerRange.setFontWeight('bold');
+  headerRange.setHorizontalAlignment('center');
+
+  sheet.setFrozenRows(1);
+
+  sheet.setColumnWidth(1, 80);  // 日程ID
+  sheet.setColumnWidth(2, 150); // 企業名
+  sheet.setColumnWidth(3, 120); // 選考種類
+  sheet.setColumnWidth(4, 120); // 開始日
+  sheet.setColumnWidth(5, 120); // 終了日
+  sheet.setColumnWidth(6, 200); // 備考
+  sheet.setColumnWidth(7, 160); // 登録日時
+
+  Logger.log(`シート「${INTERN_SHEET_NAME}」を初期化しました`);
   return sheet;
 }
 

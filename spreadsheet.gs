@@ -146,6 +146,39 @@ function registerEvent(params) {
   return { success: true, event_id: newId };
 }
 
+// インターン日程を登録（複数日程を一括登録）
+function registerInternSchedule(params) {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(INTERN_SHEET_NAME);
+  if (!sheet) return { success: false, message: 'インターン日程シートが見つかりません。initializeInternSheet() を実行してください。' };
+
+  const results = [];
+  params.schedules.forEach(schedule => {
+    const lastRow = sheet.getLastRow();
+    const newId = String(lastRow).padStart(3, '0');
+    const startDate = new Date(schedule.start_date);
+    const endDate   = new Date(schedule.end_date);
+
+    const newRow = new Array(INTERN_COL.CREATED_AT).fill('');
+    newRow[INTERN_COL.SCHEDULE_ID - 1] = newId;
+    newRow[INTERN_COL.COMPANY     - 1] = params.company;
+    newRow[INTERN_COL.SENKOU_TYPE - 1] = params.senkou_type;
+    newRow[INTERN_COL.START_DATE  - 1] = startDate;
+    newRow[INTERN_COL.END_DATE    - 1] = endDate;
+    newRow[INTERN_COL.MEMO        - 1] = schedule.memo || '';
+    newRow[INTERN_COL.CREATED_AT  - 1] = new Date();
+
+    sheet.appendRow(newRow);
+
+    const calTitle = `${params.company}: インターン(仮)`;
+    addInternCalendarEvent(calTitle, startDate, endDate);
+
+    results.push(newId);
+  });
+
+  return { success: true, ids: results };
+}
+
 // マスターデータをフロントに渡す（マスターシートから動的に読み込む）
 function getMasterData() {
   const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);

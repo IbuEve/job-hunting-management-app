@@ -9,6 +9,9 @@ const CONFIG = {
   // カレンダーID（メインカレンダーは "primary" でOK）
   CALENDAR_ID: 'primary',
 
+  // インターン(仮)カレンダーID（GoogleカレンダーのカレンダーIDを入力）
+  INTERN_CALENDAR_ID: 'cc2837beb01ec5073a2ee517109a33eea7d905a93e88897a0fbab60f210a9b0e@group.calendar.google.com',
+
   // リマインダー（分単位）: 1440 = 1日前
   REMINDER_MINUTES: 1440,
 };
@@ -25,6 +28,20 @@ const MASTER_SHEET_NAME = 'マスター';
 
 // イベントシート名
 const EVENT_SHEET_NAME = 'イベント';
+
+// インターン日程シート名
+const INTERN_SHEET_NAME = 'インターン日程';
+
+// インターン日程シートの列番号（1始まり）
+const INTERN_COL = {
+  SCHEDULE_ID: 1, // A: 日程ID
+  COMPANY:     2, // B: 企業名
+  SENKOU_TYPE: 3, // C: 選考種類（春夏/秋冬）
+  START_DATE:  4, // D: 開始日
+  END_DATE:    5, // E: 終了日
+  MEMO:        6, // F: 備考
+  CREATED_AT:  7, // G: 登録日時
+};
 
 // イベントシートの列番号（1始まり）
 const EVENT_COL = {

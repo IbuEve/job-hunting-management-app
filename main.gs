@@ -31,3 +31,7 @@ function getMasterDataFromApp() {
 function registerEventFromApp(params) {
   return registerEvent(params);
 }
+
+function registerInternScheduleFromApp(params) {
+  return registerInternSchedule(params);
+}

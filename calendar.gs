@@ -9,6 +9,12 @@ function addCalendarEvent(title, date) {
   Logger.log(`カレンダーに登録: ${title} (${date})`);
 }
 
+function addInternCalendarEvent(title, startDate, endDate) {
+  const calendar = CalendarApp.getCalendarById(CONFIG.INTERN_CALENDAR_ID);
+  const event = calendar.createAllDayEvent(title, startDate, endDate);
+  Logger.log(`インターンカレンダーに登録: ${title} (${startDate} 〜 ${endDate})`);
+}
+
 function addTimedCalendarEvent(title, startDate, endDate, location, description) {
   const calendar = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
   // 終了日時が未指定の場合は開始+1時間

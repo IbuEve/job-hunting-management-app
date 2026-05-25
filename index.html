@@ -56,6 +56,7 @@
     <div class="tab" onclick="showTab('schedule')">締切・日程追加</div>
     <div class="tab" onclick="showTab('result')">結果更新</div>
     <div class="tab" onclick="showTab('event')">イベント登録</div>
+    <div class="tab" onclick="showTab('intern')">インターン(仮)</div>
   </div>
 
   <div id="message" class="message"></div>
@@ -158,6 +159,35 @@
     <button class="btn btn-primary" onclick="submitEvent()">カレンダーに登録する</button>
   </div>
 
+  <!-- インターン(仮)日程登録 -->
+  <div id="tab-intern" class="section hidden">
+    <h2>インターン(仮)日程登録</h2>
+    <div class="form-group">
+      <label class="required">企業名</label>
+      <input type="text" id="int-company" placeholder="例: 株式会社〇〇">
+    </div>
+    <div class="form-group">
+      <label class="required">選考種類</label>
+      <select id="int-senkou-type">
+        <option value="">選択してください</option>
+        <option value="春夏インターン">春夏インターン</option>
+        <option value="秋冬インターン">秋冬インターン</option>
+      </select>
+    </div>
+    <div id="int-schedules">
+      <div class="schedule-row" style="margin-bottom:12px;">
+        <label style="font-size:13px;font-weight:bold;color:#555;margin-bottom:6px;display:block;">日程 1</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="date" class="int-start" style="flex:1;">
+          <span style="color:#888;font-size:13px;">〜</span>
+          <input type="date" class="int-end" style="flex:1;">
+        </div>
+      </div>
+    </div>
+    <button type="button" onclick="addInternRow()" style="width:100%;padding:10px;border:1px dashed #2563eb;border-radius:6px;background:#eff6ff;color:#2563eb;font-size:14px;font-weight:bold;cursor:pointer;margin-bottom:16px;">+ 日程を追加</button>
+    <button class="btn btn-primary" onclick="submitIntern()">カレンダーに登録する</button>
+  </div>
+
   <!-- 結果更新 -->
   <div id="tab-result" class="section hidden">
     <h2>結果更新</h2>
@@ -221,11 +251,11 @@ function fillSelect(id, options) {
 }
 
 function showTab(tab) {
-  ['register', 'schedule', 'result', 'event'].forEach(t => {
+  ['register', 'schedule', 'result', 'event', 'intern'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   document.querySelectorAll('.tab').forEach((el, i) => {
-    el.classList.toggle('active', ['register', 'schedule', 'result', 'event'][i] === tab);
+    el.classList.toggle('active', ['register', 'schedule', 'result', 'event', 'intern'][i] === tab);
   });
   clearMessage();
 }
@@ -355,6 +385,74 @@ function submitEvent() {
     })
     .withFailureHandler(e => showMessage('エラー: ' + e.message, true))
     .registerEventFromApp(params);
+}
+
+let internRowCount = 1;
+
+function addInternRow() {
+  internRowCount++;
+  const container = document.getElementById('int-schedules');
+  const div = document.createElement('div');
+  div.className = 'schedule-row';
+  div.style.marginBottom = '12px';
+  div.innerHTML = `
+    <label style="font-size:13px;font-weight:bold;color:#555;margin-bottom:6px;display:block;">日程 ${internRowCount}</label>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="date" class="int-start" style="flex:1;">
+      <span style="color:#888;font-size:13px;">〜</span>
+      <input type="date" class="int-end" style="flex:1;">
+    </div>`;
+  container.appendChild(div);
+}
+
+function resetInternForm() {
+  document.getElementById('int-company').value = '';
+  document.getElementById('int-senkou-type').selectedIndex = 0;
+  // 日程行を1行だけにリセット
+  internRowCount = 1;
+  const container = document.getElementById('int-schedules');
+  container.innerHTML = `
+    <div class="schedule-row" style="margin-bottom:12px;">
+      <label style="font-size:13px;font-weight:bold;color:#555;margin-bottom:6px;display:block;">日程 1</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="date" class="int-start" style="flex:1;">
+        <span style="color:#888;font-size:13px;">〜</span>
+        <input type="date" class="int-end" style="flex:1;">
+      </div>
+    </div>`;
+}
+
+function submitIntern() {
+  const company    = document.getElementById('int-company').value.trim();
+  const senkouType = document.getElementById('int-senkou-type').value;
+  if (!company || !senkouType) {
+    showMessage('企業名と選考種類は必須です', true); return;
+  }
+
+  const starts = document.querySelectorAll('.int-start');
+  const ends   = document.querySelectorAll('.int-end');
+  const schedules = [];
+  for (let i = 0; i < starts.length; i++) {
+    const s = starts[i].value;
+    const e = ends[i].value;
+    if (!s || !e) { showMessage(`日程 ${i + 1} の開始日・終了日を入力してください`, true); return; }
+    if (s > e)    { showMessage(`日程 ${i + 1} の開始日が終了日より後になっています`, true); return; }
+    schedules.push({ start_date: s, end_date: e });
+  }
+  if (schedules.length === 0) {
+    showMessage('日程を1件以上入力してください', true); return;
+  }
+
+  const btn = event.target;
+  btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(r => {
+      btn.disabled = false;
+      showMessage(r.success ? `${schedules.length}件の日程をカレンダーに登録しました！` : r.message, !r.success);
+      if (r.success) resetInternForm();
+    })
+    .withFailureHandler(e => { btn.disabled = false; showMessage('エラー: ' + e.message, true); })
+    .registerInternScheduleFromApp({ company, senkou_type: senkouType, schedules });
 }
 
 function submitResult() {
