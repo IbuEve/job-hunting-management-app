@@ -42,8 +42,16 @@ function registerCompany(params) {
   const sheet = getSheet(params.senkou_type);
   const lastRow = sheet.getLastRow();
 
-  // 企業IDを採番（3桁ゼロ埋め）
-  const newId = String(lastRow).padStart(3, '0');
+  // 企業IDを採番（既存の最大IDをインクリメント、行削除があっても重複しない）
+  let maxId = 0;
+  if (lastRow >= 2) {
+    const ids = sheet.getRange(2, COL.COMPANY_ID, lastRow - 1, 1).getValues();
+    ids.forEach(([id]) => {
+      const num = parseInt(id, 10);
+      if (!isNaN(num) && num > maxId) maxId = num;
+    });
+  }
+  const newId = String(maxId + 1).padStart(3, '0');
 
   const now = new Date();
   const newRow = new Array(COL.UPDATED_AT).fill('');
@@ -118,7 +126,15 @@ function registerEvent(params) {
   if (!sheet) return { success: false, message: 'イベントシートが見つかりません。initializeEventSheet() を実行してください。' };
 
   const lastRow = sheet.getLastRow();
-  const newId = String(lastRow).padStart(3, '0'); // 0行目はヘッダーなので lastRow=1 → "001"
+  let maxEventId = 0;
+  if (lastRow >= 2) {
+    const ids = sheet.getRange(2, EVENT_COL.EVENT_ID, lastRow - 1, 1).getValues();
+    ids.forEach(([id]) => {
+      const num = parseInt(id, 10);
+      if (!isNaN(num) && num > maxEventId) maxEventId = num;
+    });
+  }
+  const newId = String(maxEventId + 1).padStart(3, '0');
 
   const startDate = new Date(params.start_dt);
   const endDate   = params.end_dt ? new Date(params.end_dt) : null;
@@ -152,10 +168,21 @@ function registerInternSchedule(params) {
   let sheet = ss.getSheetByName(INTERN_SHEET_NAME);
   if (!sheet) return { success: false, message: 'インターン日程シートが見つかりません。initializeInternSheet() を実行してください。' };
 
+  // 一括登録前に現在の最大IDを取得
+  const internLastRow = sheet.getLastRow();
+  let maxInternId = 0;
+  if (internLastRow >= 2) {
+    const ids = sheet.getRange(2, INTERN_COL.SCHEDULE_ID, internLastRow - 1, 1).getValues();
+    ids.forEach(([id]) => {
+      const num = parseInt(id, 10);
+      if (!isNaN(num) && num > maxInternId) maxInternId = num;
+    });
+  }
+
   const results = [];
   params.schedules.forEach(schedule => {
-    const lastRow = sheet.getLastRow();
-    const newId = String(lastRow).padStart(3, '0');
+    maxInternId += 1;
+    const newId = String(maxInternId).padStart(3, '0');
     const startDate = new Date(schedule.start_date);
     const endDate   = new Date(schedule.end_date);
 
